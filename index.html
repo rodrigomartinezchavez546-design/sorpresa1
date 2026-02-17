@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuestra Historia ✨</title>
+
+<style>
+/* BASE */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: #050505;
+    color: white;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* FONDO DE NOCHE ESTRELLADA */
+#canvas-stars {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: -2;
+    background: radial-gradient(circle at center, #0a0a1a 0%, #050505 100%);
+}
+
+/* MÚSICA - CONTROL */
+.music-control {
+    position: fixed;
+    top: 20px; right: 20px;
+    z-index: 5000;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    padding: 10px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 1px solid rgba(255,77,77,0.5);
+    transition: 0.3s;
+}
+
+/* EFECTO CAPAS (STACKING) */
+.step {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 20px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+#paso1 { z-index: 1; }
+#paso-video { z-index: 2; background: rgba(5,5,5,0.8); }
+#paso2 { z-index: 3; background: rgba(10,10,10,0.9); }
+#paso4 { z-index: 4; background: rgba(15,15,15,1); }
+
+/* MARCO DE VIDEO ESTILO CINE */
+.video-frame {
+    width: 90%;
+    max-width: 800px;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border: 2px solid #ff4d4d;
+    border-radius: 20px;
+    box-shadow: 0 0 30px rgba(255, 77, 77, 0.3);
+    overflow: hidden;
+    margin-top: 20px;
+}
+.video-frame video { width: 100%; height: 100%; object-fit: cover; }
+
+/* CONTADOR */
+.contador-container {
+    background: rgba(255, 77, 77, 0.1);
+    padding: 25px;
+    border-radius: 25px;
+    border: 1px solid rgba(255, 77, 77, 0.3);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    max-width: 400px;
+    width: 100%;
+}
+.number { font-size: 2rem; font-weight: 800; color: #ff4d4d; }
+.label { font-size: 0.7rem; text-transform: uppercase; color: #888; }
+
+/* REJILLA DE CUADROS */
+#seccion-cuadros {
+    display: none;
+    min-height: 100vh;
+    padding: 100px 20px;
+}
+.grid-cuadros {
+    display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; margin-top: 50px;
+}
+.cuadro-btn {
+    width: 280px; height: 180px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid #333; border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: 0.3s;
+}
+.cuadro-btn:hover { border-color: #ff4d4d; transform: translateY(-10px); }
+
+/* INFO PAGES ADAPTABLES CON GALERÍA */
+.info-page {
+    display: none;
+    min-height: 100vh;
+    padding: 40px 20px 120px;
+}
+.info-card {
+    max-width: 600px;
+    margin: 0 auto;
+    background: rgba(20,20,20,0.95);
+    padding: 25px;
+    border-radius: 25px;
+    border-bottom: 5px solid #ff4d4d;
+    text-align: center;
+}
+.slider-container {
+    width: 100%;
+    overflow-x: auto;
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+    scrollbar-width: none;
+}
+.slider-container::-webkit-scrollbar { display: none; }
+.slide-img {
+    min-width: 100%;
+    height: auto;
+    border-radius: 15px;
+    display: block;
+}
+
+/* BARRA DE NAVEGACIÓN FLOTANTE */
+.floating-nav {
+    position: fixed;
+    bottom: 30px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(15px);
+    padding: 12px 25px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 77, 77, 0.5);
+    display: flex; gap: 25px; z-index: 6000;
+}
+.nav-btn {
+    background: none; border: none; color: white;
+    cursor: pointer; font-weight: bold; font-size: 0.9rem;
+    display: flex; align-items: center; gap: 8px;
+}
+.nav-btn:hover { color: #ff4d4d; }
+
+.btn-main {
+    margin-top: 40px; padding: 15px 45px;
+    background: #ff4d4d; color: white; border-radius: 50px;
+    border: none; cursor: pointer; font-weight: bold; text-transform: uppercase;
+}
+</style>
+</head>
+<body>
+
+<canvas id="canvas-stars"></canvas>
+
+<div class="music-control" onclick="toggleMusic()">
+    <span id="music-icon">🎵</span>
+    <audio id="bg-music" loop>
+        <source src="wash.mp3" type="audio/mpeg">
+    </audio>
+</div>
+
+<div id="main-content">
+    <section class="step" id="paso1">
+        <h1 style="font-size: 3rem;">Nuestra Historia ✨</h1>
+        <p>Desliza bajo las estrellas para recordar...</p>
+    </section>
+
+    <section class="step" id="paso-video">
+        <h2 style="margin-bottom: 20px;">Un Momento Especial</h2>
+        <div class="video-frame">
+            <video controls playsinline>
+                <source src="video.mp4" type="video/mp4">
+            </video>
+        </div>
+    </section>
+
+    <section class="step" id="paso2">
+        <h2 style="margin-bottom: 25px;">Llevamos Compartiendo</h2>
+        <div class="contador-container">
+            <div class="time-unit"><span class="number" id="days">00</span><br><span class="label">Días</span></div>
+            <div class="time-unit"><span class="number" id="hours">00</span><br><span class="label">Hrs</span></div>
+            <div class="time-unit"><span class="number" id="minutes">00</span><br><span class="label">Min</span></div>
+            <div class="time-unit"><span class="number" id="seconds">00</span><br><span class="label">Seg</span></div>
+        </div>
+    </section>
+
+    <section class="step" id="paso4">
+        <h2>¿Lista para los recuerdos?</h2>
+        <button class="btn-main" onclick="irACuadros()">Ver Recuerdos</button>
+    </section>
+</div>
+
+<section id="seccion-cuadros">
+    <h1 style="text-align:center;">Elige un momento</h1>
+    <div class="grid-cuadros">
+        <div class="cuadro-btn" onclick="abrirInfo('info1')"><h3>Recuerdo 1</h3></div>
+        <div class="cuadro-btn" onclick="abrirInfo('info2')"><h3>Recuerdo 2</h3></div>
+        <div class="cuadro-btn" onclick="abrirInfo('info3')"><h3>Recuerdo 3</h3></div>
+    </div>
+    <div style="text-align:center; margin-top:50px;">
+        <button class="nav-btn" onclick="irAlInicio()" style="margin: 0 auto; color:#888;">← Volver al inicio</button>
+    </div>
+</section>
+
+<div id="vistas-info">
+    <section class="info-page" id="info1">
+        <div class="info-card">
+            <div class="slider-container">
+                <img src="imagen1.jpeg" class="slide-img">
+                <img src="imagen2.jpeg" class="slide-img">
+            </div>
+            <h1>Recuerdo 1</h1>
+            <p>La primera vez que salimos. Ese día fue muy especial para mí,
+                yo estaba super emocionado y feliz, ese día era 14 de febrero 
+                y llego nuestro primer hijo que es porky, desde que lo viste 
+                te encanto y recuerdo tu cara de felicidad cuando se convirtio 
+                en nuesro hijo estabas tan feliz que nunca voy a olvidar ese momento.(
+                    Desliza la foto)
+                
+            </p>
+        </div>
+    </section>
+
+    <section class="info-page" id="info2">
+        <div class="info-card">
+            <div class="slider-container">
+                <img src="imagen3.jpeg" class="slide-img">
+            </div>
+            <h1>Recuerdo 2</h1>
+            <p>La primera vez que fui a tu casa. Recuerdo que ese dia tenia 
+                demasiados nervios ya que iba a conocer a tu familia y tenia 
+                miedo de que no les fuera a caer bien. Recuerdo que ese día 
+                entre a tu cuarto por primera vez ya que solo lo habia visto muy 
+                poco en llamada. Recuerdo que ese día nos tomamos fotos y creo 
+                la vd es que no me acuerdo casi pero grabamos un video bailando 
+                pero creo que se te olvido guardarlo, pero se que ese video fue super
+                bonito.
+            </p>
+        </div>
+    </section>
+
+    <section class="info-page" id="info3">
+        <div class="info-card">
+            <div class="slider-container">
+                <img src="imagen4.jpeg" class="slide-img">
+            </div>
+            <h1>Recuerdo 3</h1>
+            <p>La primera vez que conociste a mi familia. Ese día yo pase a tu casa 
+                por tí y recuerdo que llevabas un vestido super bonito, cuando llegamos
+                a la casa de mí tía lo estaba ella, mi tío y mis primos y todavia recuedo
+                 que mi tío de hizo una broma de que se le habían olvidado las cervezas
+                  que segun yo tomaba y recuerdo que tu te reíste muy bonito, despues salimos y
+                   nos encontramos a mi mamá y a mi hermano y ahí te presente como mi novia a mi mamá,
+                   ese día viste como era mi familia y me dijiste ue te cayó bien, desde ese
+                   momento mi familia te ama demasiado.
+
+            </p>
+        </div>
+    </section>
+</div>
+
+<div class="floating-nav" id="float-nav" style="display:none;">
+    <button class="nav-btn" onclick="irACuadros()">🔳 Cuadros</button>
+    <div style="width:1px; height:20px; background:rgba(255,255,255,0.2);"></div>
+    <button class="nav-btn" onclick="irAlInicio()">🏠 Inicio</button>
+</div>
+
+<script>
+    // --- ESTRELLAS (PARPADEO RÁPIDO) ---
+    const canvas = document.getElementById('canvas-stars');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+
+    class Star {
+        constructor() { 
+            this.x = Math.random()*canvas.width; 
+            this.y = Math.random()*canvas.height; 
+            this.size = Math.random()*2; 
+            this.opacity = Math.random(); 
+            this.speed = (Math.random()*0.05) + 0.03; 
+        }
+        draw() { ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI*2); ctx.fill(); }
+        update() { this.opacity += this.speed; if(this.opacity >= 1 || this.opacity <= 0) this.speed *= -1; }
+    }
+    for(let i=0; i<200; i++) stars.push(new Star());
+    function animate() { ctx.clearRect(0,0,canvas.width,canvas.height); stars.forEach(s => { s.update(); s.draw(); }); requestAnimationFrame(animate); }
+    animate();
+
+    // --- NAVEGACIÓN ---
+    function ocultarTodo() {
+        document.getElementById('main-content').style.display = 'none';
+        document.getElementById('seccion-cuadros').style.display = 'none';
+        document.getElementById('float-nav').style.display = 'none';
+        document.querySelectorAll('.info-page').forEach(p => p.style.display = 'none');
+    }
+    function irAlInicio() { ocultarTodo(); document.getElementById('main-content').style.display = 'block'; window.scrollTo(0,0); }
+    function irACuadros() { ocultarTodo(); document.getElementById('seccion-cuadros').style.display = 'block'; window.scrollTo(0,0); }
+    function abrirInfo(id) { ocultarTodo(); document.getElementById(id).style.display = 'block'; document.getElementById('float-nav').style.display = 'flex'; window.scrollTo(0,0); }
+
+    // --- MÚSICA ---
+    const music = document.getElementById('bg-music');
+    function toggleMusic() { 
+        if(music.paused){ music.play(); document.getElementById('music-icon').innerText = '⏸'; }
+        else { music.pause(); document.getElementById('music-icon').innerText = '🎵'; }
+    }
+
+    // --- CONTADOR (Cambia la fecha aquí) ---
+    const fechaInicio = new Date('2024-12-05T15:37:00'); 
+    setInterval(() => {
+        const diff = new Date() - fechaInicio;
+        document.getElementById('days').innerText = Math.floor(diff/86400000);
+        document.getElementById('hours').innerText = Math.floor((diff%86400000)/3600000);
+        document.getElementById('minutes').innerText = Math.floor((diff%3600000)/60000);
+        document.getElementById('seconds').innerText = Math.floor((diff%60000)/1000);
+    }, 1000);
+</script>
+
+</body>
+</html>
